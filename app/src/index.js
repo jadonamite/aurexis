@@ -1,11 +1,13 @@
-// Entry points: the issue panel's resolver and the three Rovo actions.
+// Entry points: the issue panel's resolver, the "Load sample project" page's
+// resolver, and the three Rovo actions.
 // The three actions are reusable: any Rovo agent on the site can call them.
 
 import ResolverModule from '@forge/resolver';
-import { forgeClient } from './lib/forgeClient.js';
+import { forgeClient, sampleClient } from './lib/forgeClient.js';
 import { assessImpact } from './lib/impact.js';
 import { findPriorDecisions } from './lib/decisions.js';
 import { createChangeRequest } from './lib/changeRequest.js';
+import { sampleStatus, loadSampleItems, loadSampleLinks, loadSampleDocuments } from './lib/sampleLoader.js';
 
 // The package is CommonJS: under "type": "module" its class sits on .default.
 const Resolver = ResolverModule.default ?? ResolverModule;
@@ -129,5 +131,35 @@ resolver.define('createChangeRequest', async ({ payload, context }) => {
     return { ok: false, error: e.message };
   }
 });
+
+// ---- "Load sample project" page resolver -------------------------------------
+// The page runs these one after another. Each is safe to run again.
+
+const projectOf = (context) => context?.extension?.project?.key || null;
+
+async function safely(fn) {
+  try {
+    return { ok: true, ...(await fn()) };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+resolver.define('sampleStatus', ({ context }) => safely(() => sampleStatus(sampleClient(), projectOf(context))));
+
+resolver.define('sampleLoadItems', ({ context }) => safely(() => loadSampleItems(sampleClient(), projectOf(context))));
+
+resolver.define('sampleLoadLinks', ({ payload, context }) =>
+  safely(() => loadSampleLinks(sampleClient(), projectOf(context), payload?.keys)),
+);
+
+resolver.define('sampleLoadDocuments', ({ payload, context }) =>
+  safely(() =>
+    loadSampleDocuments(sampleClient(), projectOf(context), payload?.keys, {
+      spaceKey: payload?.spaceKey,
+      siteUrl: context?.siteUrl,
+    }),
+  ),
+);
 
 export const handler = resolver.getDefinitions();

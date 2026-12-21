@@ -8,6 +8,16 @@ modules:
       title: Aurexis change impact
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
+  # One page per Jira project, in the project's sidebar, with a button that loads
+  # the infusion pump sample into that project as the signed-in user.
+  jira:projectPage:
+    - key: aurexis-sample-page
+      resource: sample
+      resolver:
+        function: resolver
+      render: native
+      title: Aurexis sample project
+
   rovo:agent:
     - key: aurexis-agent
       name: Aurexis
@@ -145,6 +155,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: sample
+    path: src/frontend/sample.jsx
 
 app:
   runtime:
@@ -158,3 +170,8 @@ permissions:
     - read:jira-user
     - search:confluence
     - read:confluence-content.summary
+    # Only used by the "Load sample project" page, to add the 4 sample documents:
+    - read:space:confluence
+    - write:page:confluence
+    - read:label:confluence
+    - write:label:confluence

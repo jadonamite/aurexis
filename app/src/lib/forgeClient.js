@@ -1,6 +1,9 @@
 // The Jira and Confluence calls Aurexis makes, through Forge's product APIs.
 // Every call runs as the signed-in user, so people only see what Jira and
 // Confluence already let them see. No data leaves Atlassian.
+//
+// forgeClient() is what the impact panel and Rovo actions use. sampleClient()
+// adds the calls the "Load sample project" page needs to write the sample.
 
 import { asUser, route } from '@forge/api';
 
@@ -67,6 +70,120 @@ export function forgeClient() {
         }),
       });
       if (!res.ok) throw new Error(`Linking ${inwardKey} to ${outwardKey} failed with ${res.status}`);
+    },
+  };
+}
+
+async function bodyOf(res) {
+  return res.text().catch(() => '');
+}
+
+async function must(res, what) {
+  if (!res.ok) {
+    const body = await bodyOf(res);
+    throw new Error(`${what} failed with ${res.status}: ${body.slice(0, 200)}`);
+  }
+  if (res.status === 204) return {};
+  const text = await bodyOf(res);
+  return text ? JSON.parse(text) : {};
+}
+
+const quote = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+export function sampleClient() {
+  const base = forgeClient();
+  const api = asUser();
+  const post = (path, body) =>
+    api.requestJira(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    });
+  return {
+    ...base,
+    async myself() {
+      return must(await api.requestJira(route`/rest/api/3/myself`), 'Reading your account');
+    },
+    async findIssuesByLabel(projectKey, label) {
+      const jql = `project = ${quote(projectKey)} AND labels = ${quote(label)}`;
+      const res = await api.requestJira(route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status&maxResults=100`);
+      const data = await must(res, 'Looking for the sample in this project');
+      return data.issues || [];
+    },
+    async bulkCreateIssues(fieldsList) {
+      const res = await post(route`/rest/api/3/issue/bulk`, { issueUpdates: fieldsList.map((fields) => ({ fields })) });
+      const text = await bodyOf(res);
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
+      // Jira answers 400 when every item failed; the errors still say which.
+      if (!res.ok && !data.errors) throw new Error(`Creating the sample work items failed with ${res.status}: ${text.slice(0, 200)}`);
+      return { issues: data.issues || [], errors: data.errors || [] };
+    },
+    async getTransitions(key) {
+      const data = await must(await api.requestJira(route`/rest/api/3/issue/${key}/transitions`), `Reading transitions of ${key}`);
+      return data.transitions || [];
+    },
+    async transition(key, id) {
+      await must(await post(route`/rest/api/3/issue/${key}/transitions`, { transition: { id } }), `Moving ${key}`);
+    },
+    async listLinkTypes() {
+      const data = await must(await api.requestJira(route`/rest/api/3/issueLinkType`), 'Reading link types');
+      return data.issueLinkTypes || [];
+    },
+    async addComment(key, body) {
+      await must(await post(route`/rest/api/3/issue/${key}/comment`, { body }), `Commenting on ${key}`);
+    },
+    async addRemoteLink(key, { globalId, url, title }) {
+      await must(
+        await post(route`/rest/api/3/issue/${key}/remotelink`, {
+          globalId,
+          application: { type: 'com.atlassian.confluence', name: 'Confluence' },
+          object: { url, title },
+        }),
+        `Linking a page to ${key}`,
+      );
+    },
+    // Returns null when Confluence can't be reached from this installation.
+    async listSpaces() {
+      try {
+        const res = await api.requestConfluence(route`/wiki/api/v2/spaces?limit=50&status=current`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const spaces = (data.results || []).map((s) => ({ id: s.id, key: s.key, name: s.name, type: s.type }));
+        return spaces.sort((a, b) => (a.type === 'global' ? 0 : 1) - (b.type === 'global' ? 0 : 1));
+      } catch {
+        return null;
+      }
+    },
+    async findPage(spaceKey, title) {
+      const cql = `type = page AND space = ${quote(spaceKey)} AND title = ${quote(title)}`;
+      const res = await api.requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=5`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const hit = (data.results || []).find((r) => (r.content?.title || r.title) === title);
+      if (!hit?.content?.id) return null;
+      return { id: hit.content.id, webui: hit.content._links?.webui || hit.url, base: data._links?.base || null };
+    },
+    async createPage(spaceId, title, storageHtml) {
+      const res = await api.requestConfluence(route`/wiki/api/v2/pages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: storageHtml } }),
+      });
+      const page = await must(res, `Creating the page "${title}"`);
+      return { id: page.id, webui: page._links?.webui, base: page._links?.base || null };
+    },
+    async addPageLabels(pageId, labels) {
+      const res = await api.requestConfluence(route`/wiki/rest/api/content/${pageId}/label`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(labels.map((name) => ({ prefix: 'global', name }))),
+      });
+      await must(res, 'Labelling the page');
     },
   };
 }

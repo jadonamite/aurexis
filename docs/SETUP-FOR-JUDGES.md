@@ -16,13 +16,26 @@ https://developer.atlassian.com/console/install/de201b5a-5d58-463f-b848-d630d27f
 3. To include Confluence decision pages, install on **Confluence** on the same site too. Without Confluence, Aurexis still works and reads decisions from Jira comments only.
 4. Rovo must be on for the site to use the Aurexis agent. The issue panel works without Rovo.
 
-## 2. Load the sample project (about 3 minutes)
+## 2. Load the sample project (about 1 minute)
 
-The sample is a fictional infusion pump firmware project: 7 requirements, 4 risks, 9 tests, 3 defects, 4 Confluence pages and the links between them.
+The sample is a fictional infusion pump firmware project: 7 requirements, 4 risks, 9 tests, 3 defects, 4 Confluence pages, the links between them and the decisions recorded about them.
 
-1. In Jira, create an empty company-managed project with the key `AUR` (any Kanban or Scrum template).
-2. Create an Atlassian API token from your account's security settings.
-3. With Node.js 22 or later, from the `demo-data` folder of [the repository](https://github.com/jadonamite/aurexis):
+1. In Jira, create an empty project with any key, for example `AUR`. Any Scrum or Kanban template works.
+2. In that project's sidebar, open **Aurexis sample project**. If you don't see it, look under **Apps** in the sidebar.
+3. If Aurexis is on Confluence too, pick the space for the 4 sample documents.
+4. Press **Load sample project**. It takes a few seconds and shows each step as it finishes.
+5. When it's done, it links to **SRS-012 Bolus dose is limited to 10 mL per hour**, where the demo starts.
+
+You don't need an API token, a script or Jira admin rights. Everything is created as you, so it only goes where you're already allowed to add work. Pressing the button again never makes duplicates; it only adds anything that's missing, so you can also press it to finish a load that was interrupted.
+
+Two things depend on your site:
+
+- **Link types.** The sample uses the link types Verifies, Mitigates and Implements. If your site doesn't have them, the page says so and uses Jira's built-in "Relates" link instead. Aurexis finds exactly the same items either way; only the wording of each "why" changes ("relates to" instead of "is verified by"). For the full wording, a Jira admin can add those three link types before you press the button.
+- **Confluence.** The 4 documents need Aurexis installed on Confluence on the same site. Without it, the page skips them, and Aurexis reads decisions from Jira comments only. Everything else in the demo still works.
+
+### If you'd rather use the script
+
+`demo-data/load-demo.mjs` in [the repository](https://github.com/jadonamite/aurexis) loads the same sample from your own computer. It needs Node.js 22 or later, an Atlassian API token from your account's security settings, and Jira admin rights if the three link types are missing. Run it on a fresh project, since a second run makes a second copy. From the `demo-data` folder:
 
 ```
 export ATLASSIAN_SITE=your-site.atlassian.net
@@ -32,13 +45,13 @@ export JIRA_PROJECT_KEY=AUR
 node load-demo.mjs
 ```
 
-The script creates the link types Verifies, Mitigates and Implements if they're missing, which needs Jira admin rights. It prints the key of the starting requirement at the end.
+It prints the key of the starting requirement at the end.
 
 ## 3. Try it
 
 ### In the issue panel
 
-1. Open the requirement **SRS-012 Bolus dose is limited to 10 mL per hour** (the script prints its key).
+1. Open the requirement **SRS-012 Bolus dose is limited to 10 mL per hour** (the sample page links to it).
 2. Open **Aurexis change impact** from the work item's apps area.
 3. You should see 3 requirements, 2 risks, 6 tests, 2 defects (1 open) and 4 documents, each with what to do and why it's affected. Battery and occlusion items don't appear, because they aren't linked to the bolus limit.
 4. Under **Decisions already made**, you should see the September decision to keep the limit at 10 mL per hour, from a Jira comment and from the Confluence decision page.

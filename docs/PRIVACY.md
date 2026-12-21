@@ -11,12 +11,18 @@ When you open the Aurexis panel on a work item, or ask the Aurexis agent in Rovo
 - the work item and the items linked to it, up to four links away: summary, status, type, labels, assignee, priority and links
 - comments on those items, to find ones that start with "Decision:"
 - Confluence pages linked to those items, and Confluence search results for pages labelled "decision"
+- on the Aurexis sample project page only: which sample work items and pages are already there, the project's work types and link types, and the names of the Confluence spaces you can see
 
 Every request runs as you, the signed-in user. Aurexis sees only what Jira and Confluence already let you see.
 
 ## What Aurexis writes
 
-Only when you ask it to, Aurexis creates one Jira work item, the change request, in the same project, and links it to the affected items. Nothing else is changed.
+Aurexis writes only when you press a button or ask the agent to:
+
+- **Change request.** It creates one Jira work item, the change request, in the same project, and links it to the affected items.
+- **Sample project.** On the Aurexis sample project page, pressing Load sample project adds the fictional infusion pump sample to that Jira project: 23 work items labelled `aurexis-demo`, the links between them, three comments, and, if Aurexis is on Confluence, four pages in the space you pick, linked to those work items.
+
+Nothing else is changed. Everything is written as you, so it only goes where you're already allowed to add work.
 
 ## What Aurexis stores and sends
 

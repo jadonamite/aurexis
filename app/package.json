@@ -6,7 +6,8 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "sync-sample": "node scripts/sync-sample.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

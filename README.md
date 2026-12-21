@@ -32,7 +32,7 @@ npm install
 npm test
 ```
 
-7 of 7 tests pass, including one that checks an earlier change request is neither counted nor walked through.
+18 of 18 tests pass. They include one that checks an earlier change request is neither counted nor walked through, and ones that load the sample with the in-app button into an empty fake site and check that SRS-012 then shows the numbers above, that a second press adds nothing, and that it still works without admin rights or without Confluence.
 
 ## Install and try it
 
@@ -55,7 +55,11 @@ The Confluence install is optional. Without it, decisions come from Jira comment
 
 ## Sample data
 
-`demo-data/dataset.json` is a fictional infusion pump firmware project: 7 requirements, 4 risks, 9 tests, 3 defects, 3 comments (2 of them recorded decisions) and 4 Confluence pages. `demo-data/load-demo.mjs` loads it into an empty Jira project:
+`demo-data/dataset.json` is a fictional infusion pump firmware project: 7 requirements, 4 risks, 9 tests, 3 defects, 3 comments (2 of them recorded decisions) and 4 Confluence pages.
+
+The easy way to load it is inside the app: open **Aurexis sample project** in any Jira project's sidebar and press **Load sample project**. It runs as you, needs no API token or admin rights, and never makes duplicates. If the Verifies, Mitigates and Implements link types are missing, it uses "Relates" instead, which gives the same impact counts. The app's copy of the data, `app/src/lib/sampleData.js`, is generated from `dataset.json` with `npm run sync-sample`, and a test fails if the two differ.
+
+`demo-data/load-demo.mjs` loads the same data from your own computer with an API token:
 
 ```
 export ATLASSIAN_SITE=your-site.atlassian.net
@@ -72,20 +76,24 @@ It creates the Verifies, Mitigates and Implements link types if they're missing,
 | Scope | Used for |
 | --- | --- |
 | `read:jira-work` | Reading work items, links, comments and remote links |
-| `write:jira-work` | Creating the change request and its links |
+| `write:jira-work` | Creating the change request and its links; loading the sample work items, links and comments |
 | `read:jira-user` | Showing owners and approvers |
 | `search:confluence` | Finding decision pages |
 | `read:confluence-content.summary` | Reading page titles and excerpts |
+| `read:space:confluence` | Sample page only: listing spaces for the sample documents |
+| `write:page:confluence` | Sample page only: creating the 4 sample documents |
+| `read:label:confluence`, `write:label:confluence` | Sample page only: labelling the sample decision page `decision` |
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `app/manifest.yml` | Forge manifest: issue panel, Rovo agent, three actions, scopes |
+| `app/manifest.yml` | Forge manifest: issue panel, sample project page, Rovo agent, three actions, scopes |
 | `app/src/index.js` | Panel resolver and the three Rovo actions |
-| `app/src/lib/` | Impact walk, classification, decision search, change request builder, Jira and Confluence calls |
+| `app/src/lib/` | Impact walk, classification, decision search, change request builder, sample loader, Jira and Confluence calls |
 | `app/src/frontend/index.jsx` | Issue panel (UI Kit) |
-| `app/test/` | Tests against the sample data |
+| `app/src/frontend/sample.jsx` | Sample project page with the Load sample project button (UI Kit) |
+| `app/test/` | Tests against the sample data, including the in-app loader |
 | `demo-data/` | Sample project and loader |
 | `docs/` | Judge setup guide and privacy policy |
 
