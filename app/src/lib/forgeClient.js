@@ -2,7 +2,7 @@
 // Every call runs as the signed-in user, so people only see what Jira and
 // Confluence already let them see. No data leaves Atlassian.
 
-import api, { route } from '@forge/api';
+import { asUser, route } from '@forge/api';
 
 const ISSUE_FIELDS = 'summary,status,issuetype,assignee,labels,issuelinks,priority';
 
@@ -17,7 +17,7 @@ async function json(res, what) {
 }
 
 export function forgeClient() {
-  const jira = api.asUser();
+  const jira = asUser();
   return {
     async getIssue(key) {
       const res = await jira.requestJira(route`/rest/api/3/issue/${key}?fields=${ISSUE_FIELDS}`);

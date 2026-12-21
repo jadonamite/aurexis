@@ -8,7 +8,7 @@
 // directions, breadth first, up to `maxDepth` steps, and records for every
 // affected item how it was reached, so a person can check why it's listed.
 
-import { kindOf, roleOf, actionFor, isDone } from './classify.js';
+import { kindOf, roleOf, actionFor, isDone, isChangeRequest } from './classify.js';
 
 export const DEFAULT_MAX_DEPTH = 3;
 export const MAX_ITEMS = 60; // keeps Rovo responses well under 1 MB
@@ -54,6 +54,7 @@ export async function assessImpact(client, rootKey, { maxDepth = DEFAULT_MAX_DEP
   const seen = new Map(); // key -> { issue, depth, path }
   seen.set(root.key, { issue: root, depth: 0, path: [] });
   const queue = [root.key];
+  const skipped = new Set();
   let truncated = false;
 
   while (queue.length) {
@@ -64,7 +65,7 @@ export async function assessImpact(client, rootKey, { maxDepth = DEFAULT_MAX_DEP
     const links = node.issue.fields?.issuelinks || [];
     for (const link of links) {
       const d = describeLink(link);
-      if (!d || seen.has(d.other.key)) continue;
+      if (!d || seen.has(d.other.key) || skipped.has(d.other.key)) continue;
       if (seen.size >= MAX_ITEMS) {
         truncated = true;
         break;
@@ -72,6 +73,10 @@ export async function assessImpact(client, rootKey, { maxDepth = DEFAULT_MAX_DEP
       // Linked issue stubs lack labels and links, so fetch the full item.
       const full = await client.getIssue(d.other.key);
       if (!full) continue; // no permission, or deleted
+      if (isChangeRequest(full)) {
+        skipped.add(full.key);
+        continue;
+      }
       const step = { from: key, verb: d.verb, to: full.key };
       seen.set(full.key, { issue: full, depth: node.depth + 1, path: [...node.path, step] });
       queue.push(full.key);

@@ -31,6 +31,11 @@ export function kindOf(issue) {
   return 'other';
 }
 
+// Change requests Aurexis drafted are output, not affected work.
+export function isChangeRequest(issue) {
+  return (issue?.fields?.labels || []).some((l) => String(l).toLowerCase() === 'change-request');
+}
+
 // Role labels such as role-quality tell Aurexis who has to sign off.
 export function roleOf(issue) {
   const labels = (issue?.fields?.labels || []).map((l) => String(l).toLowerCase());

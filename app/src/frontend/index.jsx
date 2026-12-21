@@ -195,7 +195,8 @@ function App() {
         ) : (
           <Stack space="space.100">
             <Label labelFor="reason">Reason for the change (optional)</Label>
-            <TextArea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: clinical feedback asks for a higher bolus limit" />
+            {/* Uncontrolled: a controlled value drops keystrokes across the UI Kit bridge. */}
+            <TextArea id="reason" onChange={(e) => setReason(e.target.value)} placeholder="For example: clinical feedback asks for a higher bolus limit" />
             <Inline space="space.100">
               <Button appearance="primary" onClick={onCreate} isDisabled={creating}>
                 {creating ? 'Creating...' : 'Create change request'}

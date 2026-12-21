@@ -110,6 +110,37 @@ test('changing the bolus limit finds the right risks, tests and documents, and n
   assert.deepEqual(impact.approvers.map((a) => a.name), ['Quality lead']);
 });
 
+test('earlier change requests are not counted or walked through', async () => {
+  const { client, keyOf } = fakeSite();
+  const root = keyOf.get('SRS-012');
+  const battery = keyOf.get('HAZ-07');
+  const real = client.getIssue;
+  client.getIssue = async (key) => {
+    const issue = await real(key);
+    if (key === root) {
+      return { ...issue, fields: { ...issue.fields, issuelinks: [...issue.fields.issuelinks, { type: { outward: 'relates to' }, outwardIssue: { key: 'AUR-99' } }] } };
+    }
+    if (key === 'AUR-99') {
+      return {
+        key: 'AUR-99',
+        fields: {
+          summary: 'Change request: SRS-012',
+          labels: ['change-request', 'aurexis'],
+          issuetype: { name: 'Task' },
+          status: { name: 'To Do', statusCategory: { key: 'new' } },
+          issuelinks: [{ type: { outward: 'relates to' }, outwardIssue: { key: battery } }],
+        },
+      };
+    }
+    return issue;
+  };
+  const impact = await assessImpact(client, root);
+  const keys = impact.items.map((i) => i.key);
+  assert.ok(!keys.includes('AUR-99'), 'the change request itself is not affected work');
+  assert.ok(!keys.includes(battery), 'links are not followed through a change request');
+  assert.equal(impact.items.length, 13);
+});
+
 test('depth 1 only returns direct links', async () => {
   const { client, keyOf } = fakeSite();
   const impact = await assessImpact(client, keyOf.get('SRS-012'), { maxDepth: 1 });

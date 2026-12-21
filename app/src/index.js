@@ -1,11 +1,14 @@
 // Entry points: the issue panel's resolver and the three Rovo actions.
 // The three actions are reusable: any Rovo agent on the site can call them.
 
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
 import { forgeClient } from './lib/forgeClient.js';
 import { assessImpact } from './lib/impact.js';
 import { findPriorDecisions } from './lib/decisions.js';
 import { createChangeRequest } from './lib/changeRequest.js';
+
+// The package is CommonJS: under "type": "module" its class sits on .default.
+const Resolver = ResolverModule.default ?? ResolverModule;
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
 
