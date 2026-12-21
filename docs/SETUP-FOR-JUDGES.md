@@ -6,7 +6,12 @@ Everything runs on Atlassian Forge. No data leaves your Atlassian site, and the 
 
 ## 1. Install
 
-1. Open the installation link from the submission: `INSTALL_LINK_GOES_HERE`
+1. Open the installation link (it's long, so copy the whole line):
+
+```
+https://developer.atlassian.com/console/install/de201b5a-5d58-463f-b848-d630d27febbe?signature=AYABeC8kQDhzw96eyN1wE0X%2FJmsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2Be6q5%2F9%2Bs29wBy%2BkQCR7AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFRdk%2F3LpVQLSXdt%2FwIBEIA78%2B31jIQCd8inlgtSBa8YnmlJYHxUbHV93oLiYPHQPfLjBunQ7i0yqoa3OjxXjeP6Ih6tWImzNwfp%2BrgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH6JmsCaGUTgG24SEN%2BoYEeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQsQ1%2FSWa1o%2FRWQnTAgEQgDt4GMqWkH2%2BB50r9crN4Ib21Iwx3fYyFBgycmAYBt8folCoxRP0u7ElqJvr%2B4xcryz7iiIk1h3nl7Q6PgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVGP0q0bvSYt7RWOBjmdnNwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyCg17RGnPD%2Bq2IXhwCARCAO3OzaSdAioLLi1WCfFBtPBlqi03Ad%2Be2lw87St1iRZ9Mit%2BGXwXjIvBQRKkyotG8AQRnEa4oJc0fX8bXAgAAAAAMAAAQAAAAAAAAAAAAAAAAAH6FMSdy%2BmnQEbsoB3sKlZn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJEGQc9ECZtCYPr8aZ%2FsGteWn4PTpSWj%2Bopy27HxqRkYrB1vzdTuZm1gM7QVYxn7%2Fg7pLSZ1P0A3I9eY%2F5ghMzEpLo%3D&product=jira&product=confluence
+```
+
 2. Choose your test site and install on **Jira**.
 3. To include Confluence decision pages, install on **Confluence** on the same site too. Without Confluence, Aurexis still works and reads decisions from Jira comments only.
 4. Rovo must be on for the site to use the Aurexis agent. The issue panel works without Rovo.
@@ -17,7 +22,7 @@ The sample is a fictional infusion pump firmware project: 7 requirements, 4 risk
 
 1. In Jira, create an empty company-managed project with the key `AUR` (any Kanban or Scrum template).
 2. Create an Atlassian API token from your account's security settings.
-3. With Node.js 22 or later, from the `demo-data` folder in the repository:
+3. With Node.js 22 or later, from the `demo-data` folder of [the repository](https://github.com/jadonamite/aurexis):
 
 ```
 export ATLASSIAN_SITE=your-site.atlassian.net
