@@ -147,6 +147,13 @@ export function sampleClient() {
         `Linking a page to ${key}`,
       );
     },
+    async removeRemoteLink(key, globalId) {
+      const res = await api.requestJira(route`/rest/api/3/issue/${key}/remotelink?globalId=${globalId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      });
+      if (!res.ok && res.status !== 404) await must(res, `Removing an old page link from ${key}`);
+    },
     // Returns null when Confluence can't be reached from this installation.
     async listSpaces() {
       try {

@@ -33,14 +33,19 @@ const adfText = (node) =>
 
 // An empty Jira project (and optionally Confluence) that behaves like the real APIs
 // closely enough for the loader, the impact walk and the decision search.
-function emptySite({ linkTypes = [...STANDARD_TYPES, ...dataset.linkTypes], confluence = true, rejectAssignee = false } = {}) {
-  const projectKey = 'DEMO';
+function emptySite({
+  linkTypes = [...STANDARD_TYPES, ...dataset.linkTypes],
+  confluence = true,
+  rejectAssignee = false,
+  projectKey = 'DEMO',
+  sharedPages = null,
+} = {}) {
   let next = 1;
   const issues = new Map();
   const remotes = new Map();
   const comments = new Map();
   const spaces = confluence ? [{ id: '100', key: 'DEMO', name: 'Demo space', type: 'global' }] : null;
-  const pages = new Map(); // id -> { title, body, labels, spaceKey }
+  const pages = sharedPages || new Map(); // id -> { title, body, labels, spaceKey }
   const calls = { bulk: 0, create: 0, link: 0, comment: 0, page: 0, remote: 0, transition: 0 };
 
   const status = (done) =>
@@ -125,6 +130,9 @@ function emptySite({ linkTypes = [...STANDARD_TYPES, ...dataset.linkTypes], conf
       if (at >= 0) list[at] = entry;
       else list.push(entry);
       remotes.set(key, list);
+    },
+    removeRemoteLink: async (key, globalId) => {
+      remotes.set(key, (remotes.get(key) || []).filter((r) => r.globalId !== globalId));
     },
     listSpaces: async () => spaces,
     findPage: async (spaceKey, title) => {
@@ -228,7 +236,7 @@ test('after loading, the panel shows the demo numbers for SRS-012 and the Septem
   assert.ok(fromComments.some((d) => d.about === keys['HAZ-03'] && /14 September 2026/.test(d.text)));
   const fromPages = decisions.filter((d) => d.source === 'confluence-page');
   assert.equal(fromPages.length, 1);
-  assert.match(fromPages[0].text, /kept at 10 mL per hour \(14 September 2026\)/);
+  assert.match(fromPages[0].text, /kept at 10 mL per hour \(14 September 2026, DEMO\)/);
 });
 
 test('pressing the button again adds nothing', async () => {
@@ -251,6 +259,43 @@ test('pressing the button again adds nothing', async () => {
   assert.equal(site.pages.size, firstPages);
   assert.equal([...site.remotes.values()].reduce((n, l) => n + l.length, 0), remoteCount);
   assert.equal([...site.issues.values()].reduce((n, i) => n + i.fields.issuelinks.length, 0), linkCount);
+});
+
+test('two projects in one space each get their own pages, and loading again adds nothing', async () => {
+  const first = emptySite();
+  const second = emptySite({ projectKey: 'OTHER', sharedPages: first.pages });
+  await pressButton(first);
+  const loaded = await pressButton(second);
+  assert.equal(first.pages.size, 8, '4 pages per project');
+  assert.ok(loaded.docs.pages.every((p) => p.created && p.title.includes('OTHER')));
+
+  for (const site of [first, second]) {
+    const start = (await loadSampleItems(site.client, site.projectKey)).startKey;
+    const impact = await assessImpact(site.client, start);
+    assert.equal(impact.counts.documents, 4);
+    assert.ok(impact.documents.every((d) => d.title.includes(site.projectKey)));
+    const lookAt = [start, ...impact.items.filter((i) => ['risk', 'requirement'].includes(i.kind)).map((i) => i.key)];
+    const { decisions } = await findPriorDecisions(site.client, lookAt);
+    assert.equal(decisions.length, 3, `${site.projectKey}: 2 comments and 1 decision page`);
+    assert.match(decisions.find((d) => d.source === 'confluence-page').text, new RegExp(`14 September 2026, ${site.projectKey}`));
+  }
+
+  const again = await pressButton(second);
+  assert.ok(again.docs.pages.every((p) => !p.created));
+  assert.equal(first.pages.size, 8);
+});
+
+test('links to pages shared by an older load are replaced by the project own pages', async () => {
+  const site = emptySite();
+  const { items } = await pressButton(site);
+  await site.client.addRemoteLink(items.startKey, {
+    globalId: 'aurexis-sample-page=shared-1',
+    url: 'https://judge.atlassian.net/wiki/spaces/DEMO/pages/shared-1',
+    title: 'InfuSafe Software Requirements Specification v3',
+  });
+  assert.equal((await assessImpact(site.client, items.startKey)).counts.documents, 5);
+  await pressButton(site);
+  assert.equal((await assessImpact(site.client, items.startKey)).counts.documents, 4);
 });
 
 test('a half-finished load is completed without duplicates', async () => {

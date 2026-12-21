@@ -7,7 +7,8 @@
 //
 //   1. loadSampleItems      creates the 23 work items and moves finished ones to Done
 //   2. loadSampleLinks      links them and adds the recorded comments
-//   3. loadSampleDocuments  creates the 4 Confluence pages and links them to the items
+//   3. loadSampleDocuments  creates the project's own copy of the 4 Confluence pages
+//                           and links them to the items
 //
 // Every step is safe to run again: it finds what's already there (by the
 // aurexis-demo label and exact summary, by existing links, comment text and
@@ -18,6 +19,13 @@ import sample from './sampleData.js';
 export const SAMPLE_LABEL = 'aurexis-demo';
 export const START_ID = 'SRS-012';
 export const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
+const PAGE_LINK_PREFIX = 'aurexis-sample-page=';
+
+// Each project gets its own copy of the pages, so their text carries that
+// project's keys: "Plan (14 May)" becomes "Plan (14 May, AXT)", "Plan" becomes "Plan (AXT)".
+export function pageTitleFor(title, projectKey) {
+  return title.endsWith(')') ? `${title.slice(0, -1)}, ${projectKey})` : `${title} (${projectKey})`;
+}
 
 const CONCURRENCY = 5;
 
@@ -350,19 +358,23 @@ export async function loadSampleDocuments(client, projectKey, givenKeys, { space
 
   const problems = [];
   const pages = [];
+  const pageIds = new Set();
+  let allPages = true;
   for (const p of sample.pages) {
+    const title = pageTitleFor(p.title, projectKey);
     try {
-      let page = await client.findPage(space.key, p.title);
+      let page = await client.findPage(space.key, title);
       let made = false;
       if (!page) {
-        page = await client.createPage(space.id, p.title, withKeys(p.body, keys));
+        page = await client.createPage(space.id, title, withKeys(p.body, keys));
         made = true;
       }
+      pageIds.add(String(page.id));
       if (p.labels?.length) {
         try {
           await client.addPageLabels(page.id, p.labels);
         } catch (e) {
-          problems.push(`Couldn't label "${p.title}": ${e.message}`);
+          problems.push(`Couldn't label "${title}": ${e.message}`);
         }
       }
       const url = absoluteUrl(siteUrl, page);
@@ -370,15 +382,38 @@ export async function loadSampleDocuments(client, projectKey, givenKeys, { space
       await mapLimit(targets, CONCURRENCY, async (id) => {
         try {
           // The globalId makes Jira update the link instead of adding a second one.
-          await client.addRemoteLink(keys[id], { globalId: `aurexis-sample-page=${page.id}`, url, title: p.title });
+          await client.addRemoteLink(keys[id], { globalId: `${PAGE_LINK_PREFIX}${page.id}`, url, title });
         } catch (e) {
-          problems.push(`Couldn't link "${p.title}" to ${keys[id]}: ${e.message}`);
+          problems.push(`Couldn't link "${title}" to ${keys[id]}: ${e.message}`);
         }
       });
-      pages.push({ title: p.title, url, created: made, linkedTo: targets.length });
+      pages.push({ title, url, created: made, linkedTo: targets.length });
     } catch (e) {
-      problems.push(`Couldn't add the page "${p.title}": ${e.message}`);
+      allPages = false;
+      problems.push(`Couldn't add the page "${title}": ${e.message}`);
     }
+  }
+
+  // Drop sample page links that point anywhere else, such as pages shared with
+  // another project by an earlier version of this loader.
+  if (allPages) {
+    await mapLimit(Object.values(keys), CONCURRENCY, async (key) => {
+      let remotes = [];
+      try {
+        remotes = (await client.getRemoteLinks(key)) || [];
+      } catch {
+        return;
+      }
+      for (const r of remotes) {
+        const id = r.globalId?.startsWith(PAGE_LINK_PREFIX) ? r.globalId.slice(PAGE_LINK_PREFIX.length) : null;
+        if (id === null || pageIds.has(id)) continue;
+        try {
+          await client.removeRemoteLink(key, r.globalId);
+        } catch (e) {
+          problems.push(`Couldn't remove an old page link from ${key}: ${e.message}`);
+        }
+      }
+    });
   }
 
   return { skipped: false, space: { key: space.key, name: space.name }, pages, problems };
