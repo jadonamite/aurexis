@@ -41,7 +41,7 @@ The script creates the link types Verifies, Mitigates and Implements if they're 
 
 ### With the Rovo agent
 
-On the same work item, open Rovo chat and pick the **Aurexis** agent. Try:
+On the same work item, open Rovo chat and pick the **Aurexis** agent. With the app on both Jira and Confluence, Rovo may list Aurexis twice, once per installation. Both are the same agent. Try:
 
 - "What does changing this requirement affect?"
 - "What did we decide before about these risks?"
@@ -56,5 +56,6 @@ The three actions behind the agent (get change impact, get prior decisions, crea
 - Approvers come from `role-` labels on the affected risks (for example `role-quality`), or the risk owners if there are none.
 - Confluence documents come from the pages linked to the affected items.
 - Decisions are Jira comments starting with "Decision:" and Confluence pages labelled `decision` that mention an affected item.
+- Change requests Aurexis drafted earlier (label `change-request`) are left out, and the walk doesn't continue through them.
 
 Aurexis prepares the assessment. People review and approve it. It doesn't replace a quality system.
