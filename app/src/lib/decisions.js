@@ -15,6 +15,14 @@ export function adfToText(node) {
 
 const DECISION_RE = /^\s*decision\s*:/i;
 
+// Confluence search returns page addresses relative to `_links.base` (https://site/wiki).
+export function confluencePageUrl(path, base) {
+  if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path;
+  const relative = path.replace(/^\/wiki(?=\/)/, '');
+  return `${(base || '/wiki').replace(/\/$/, '')}${relative}`;
+}
+
 export async function findPriorDecisions(client, keys, { maxPerKey = 5 } = {}) {
   const decisions = [];
   const uniqueKeys = [...new Set(keys.filter(Boolean))];
@@ -67,7 +75,7 @@ export async function findPriorDecisions(client, keys, { maxPerKey = 5 } = {}) {
           about: mentioned.length ? mentioned.join(', ') : 'affected items',
           text: title,
           excerpt,
-          url: r.url || r.content?._links?.webui || null,
+          url: confluencePageUrl(r.url || r.content?._links?.webui, result._links?.base),
           date: r.lastModified ? String(r.lastModified).slice(0, 10) : null,
         });
       }

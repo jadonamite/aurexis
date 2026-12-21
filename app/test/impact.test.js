@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assessImpact } from '../src/lib/impact.js';
-import { findPriorDecisions } from '../src/lib/decisions.js';
+import { confluencePageUrl, findPriorDecisions } from '../src/lib/decisions.js';
 import { buildChangeRequest, createChangeRequest } from '../src/lib/changeRequest.js';
 import { impactTags, impactSentence, sortedItems, displayKind, linkPath } from '../src/lib/summary.js';
 
@@ -71,7 +71,10 @@ function fakeSite() {
       const hits = dataset.pages
         .filter((p) => p.labels.includes('decision'))
         .filter((p) => [...cql.matchAll(/text ~ "([^"]+)"/g)].some((m) => p.linkTo.map((id) => keyOf.get(id)).includes(m[1])));
-      return { results: hits.map((p) => ({ title: p.title, excerpt: 'Decision: keep the bolus limit', url: `/wiki/x/${p.id}` })) };
+      return {
+        results: hits.map((p) => ({ title: p.title, excerpt: 'Decision: keep the bolus limit', url: `/spaces/AUR/pages/${p.id}` })),
+        _links: { base: 'https://example.atlassian.net/wiki' },
+      };
     },
     getIssueTypes: async () => [{ name: 'Task' }, { name: 'Bug' }, { name: 'Subtask' }],
     createIssue: async (body) => {
@@ -182,6 +185,16 @@ test('prior decisions come from Decision: comments and decision pages', async ()
   const pages = decisions.filter((d) => d.source === 'confluence-page');
   assert.equal(pages.length, 1);
   assert.match(pages[0].text, /kept at 10 mL/);
+  assert.match(pages[0].url, /^https:\/\/example\.atlassian\.net\/wiki\/spaces\/AUR\/pages\//);
+});
+
+test('decision page links always include /wiki', () => {
+  const full = 'https://a.atlassian.net/wiki/spaces/AUR/pages/1';
+  assert.equal(confluencePageUrl('/spaces/AUR/pages/1', 'https://a.atlassian.net/wiki'), full);
+  assert.equal(confluencePageUrl('/wiki/spaces/AUR/pages/1', 'https://a.atlassian.net/wiki'), full);
+  assert.equal(confluencePageUrl(full, null), full);
+  assert.equal(confluencePageUrl('/spaces/AUR/pages/1', null), '/wiki/spaces/AUR/pages/1');
+  assert.equal(confluencePageUrl(null, 'https://a.atlassian.net/wiki'), null);
 });
 
 test('decisions still work when Confluence is not available', async () => {
