@@ -30,4 +30,4 @@ Uninstalling Aurexis from your site removes it completely. Change requests it cr
 
 ## Contact
 
-Questions about this policy: CONTACT_TO_CONFIRM
+Questions about this policy: hello@namite.xyz

@@ -1,54 +1,92 @@
-# Aurexis (Codegeist 2026 entry)
+# Aurexis
 
-Change impact assessment for medical device teams in Jira, with a Rovo agent.
-Category: Apps for Specialized Industries. Bonus: Best Agents (Rovo).
-Codegeist closes Tuesday, December 22 at 9:00 PM Lagos time. Target: submit by 6:00 PM.
+Aurexis shows what a requirement change touches in a medical device project in Jira. Open a requirement, and it lists every requirement, risk, test, defect and Confluence document that the change reaches through issue links, says what has to happen to each one and why, recalls the decisions already recorded about those risks, and drafts the change request for people to approve.
 
-## What's in this folder
+It ships as an Atlassian Forge app with two ways in: an issue panel in Jira, and a Rovo agent you can ask in plain language.
 
-| Path | What it is | State |
-| --- | --- | --- |
-| `app/` | The Forge app: manifest, issue panel (UI Kit), Rovo agent, three reusable actions | Written. Manifest passes Forge's own validator; backend and panel bundle cleanly. Not deployed yet. |
-| `app/test/` | Tests of the impact logic against the sample data | 6 of 6 pass (`npm test`) |
-| `demo-data/dataset.json` | Fictional infusion pump project: 7 requirements, 4 risks, 9 tests, 3 defects, 4 Confluence pages | Done |
-| `demo-data/load-demo.mjs` | Loads the sample into a Jira and Confluence site with your API token | Written, not run yet (needs your site) |
-| `docs/SETUP-FOR-JUDGES.md` | Install and test instructions for the Devpost form | Draft; needs the install link |
-| `docs/DEVPOST-WRITEUP.md` | Devpost write-up | Draft for you to edit |
-| `docs/VIDEO-SCRIPT.md` | Video script with timings, under 5 minutes | Draft |
+Teams working under IEC 62304 and ISO 14971 already keep this traceability in Jira. The links are there, but working out the full reach of one change means following them by hand, three or four steps deep, before anyone can sign off. Aurexis does that walk and shows its path, so a reviewer can check every line.
 
-## Your steps, in order
+## How it works
 
-These use your own accounts, so they're yours.
+1. Starting from the changed work item, it follows Jira issue links in both directions, up to 3 steps by default (4 at most).
+2. Each item it reaches gets a kind from its labels (`requirement`, `risk`, `test`) or the Bug work type, and an action: re-review a risk, re-run a passed test, confirm a fixed defect still holds.
+3. Each item shows the exact path that reached it, for example "AUR-1 is implemented by AUR-3, then AUR-3 mitigates AUR-9".
+4. It collects the Confluence pages linked from any affected item.
+5. It finds earlier decisions in Jira comments that start with "Decision:" and in Confluence pages labelled `decision`.
+6. Approvers come from `role-` labels on the affected risks, such as `role-quality`.
+7. On request, it creates one change request work item in the same project, linked to every affected item. Change requests it drafted before are left out of later walks.
 
-1. Register for Codegeist on Devpost and read the rules before you agree to them.
-2. Create an Atlassian API token with scopes, choosing Forge.
-3. Install the CLI and log in:
-   ```
-   npm install -g @forge/cli
-   forge login
-   ```
-4. Get a demo site that includes Rovo, then check that Rovo chat shows up there:
-   ```
-   forge site provision
-   ```
-5. Copy this `app` folder to your Mac, then from inside it:
-   ```
-   npm install
-   forge register        # gives the app its real id in manifest.yml
-   forge deploy
-   forge install --demo-site
-   ```
-   Install it on Confluence on the same site too if the CLI offers it, so decision pages are searched.
-6. In Jira on that site, create an empty project with the key `AUR`, then load the sample:
-   ```
-   cd ../demo-data
-   export ATLASSIAN_SITE=your-site.atlassian.net
-   export ATLASSIAN_EMAIL=you@example.com
-   export ATLASSIAN_API_TOKEN=your-classic-api-token
-   export JIRA_PROJECT_KEY=AUR
-   node load-demo.mjs
-   ```
-7. Open the key it prints (SRS-012) and check the Aurexis panel shows 3 requirements, 2 risks, 6 tests, 2 defects and 4 documents.
-8. Make the installation link: in the Atlassian developer console, open the app, then Distribution, and turn on sharing.
+The Rovo agent uses three actions: get change impact, get prior decisions and create change request. Any other Rovo agent on the site can call them too. Rovo asks the user to confirm before the change request is created.
 
-If something fails, paste the error into this chat and I'll fix the code.
+Every request runs as the signed-in user, so Aurexis only sees what Jira and Confluence already show that person. The app has no storage of its own and makes no calls outside the Atlassian site. See [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Proof
+
+On the sample infusion pump project, changing the bolus limit requirement (SRS-012) gives 3 requirements, 2 risks, 6 tests, 2 defects (1 open) and 4 documents. None of the battery or occlusion items appear, because nothing links them to the bolus limit. The panel and the agent give the same counts.
+
+The impact logic is tested against that sample with a fake Jira:
+
+```
+cd app
+npm install
+npm test
+```
+
+7 of 7 tests pass, including one that checks an earlier change request is neither counted nor walked through.
+
+## Install and try it
+
+Judges and testers: follow [docs/SETUP-FOR-JUDGES.md](docs/SETUP-FOR-JUDGES.md). It covers the install link, loading the sample project and what to try.
+
+To deploy your own copy you need Node.js 22 or later and the Forge CLI, logged in with an Atlassian API token:
+
+```
+npm install -g @forge/cli
+forge login
+cd app
+npm install
+forge register
+forge deploy -e production
+forge install -e production -p Jira -s your-site.atlassian.net
+forge install -e production -p Confluence -s your-site.atlassian.net
+```
+
+The Confluence install is optional. Without it, decisions come from Jira comments only.
+
+## Sample data
+
+`demo-data/dataset.json` is a fictional infusion pump firmware project: 7 requirements, 4 risks, 9 tests, 3 defects, 3 comments (2 of them recorded decisions) and 4 Confluence pages. `demo-data/load-demo.mjs` loads it into an empty Jira project:
+
+```
+export ATLASSIAN_SITE=your-site.atlassian.net
+export ATLASSIAN_EMAIL=you@example.com
+export ATLASSIAN_API_TOKEN=your-classic-api-token
+export JIRA_PROJECT_KEY=AUR
+node demo-data/load-demo.mjs
+```
+
+It creates the Verifies, Mitigates and Implements link types if they're missing, which needs Jira admin rights. Run it on a fresh project, since a second run makes a second copy.
+
+## Permissions
+
+| Scope | Used for |
+| --- | --- |
+| `read:jira-work` | Reading work items, links, comments and remote links |
+| `write:jira-work` | Creating the change request and its links |
+| `read:jira-user` | Showing owners and approvers |
+| `search:confluence` | Finding decision pages |
+| `read:confluence-content.summary` | Reading page titles and excerpts |
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `app/manifest.yml` | Forge manifest: issue panel, Rovo agent, three actions, scopes |
+| `app/src/index.js` | Panel resolver and the three Rovo actions |
+| `app/src/lib/` | Impact walk, classification, decision search, change request builder, Jira and Confluence calls |
+| `app/src/frontend/index.jsx` | Issue panel (UI Kit) |
+| `app/test/` | Tests against the sample data |
+| `demo-data/` | Sample project and loader |
+| `docs/` | Judge setup guide and privacy policy |
+
+Aurexis prepares the assessment. People review and approve it.
