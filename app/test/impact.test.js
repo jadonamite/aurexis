@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { assessImpact } from '../src/lib/impact.js';
 import { findPriorDecisions } from '../src/lib/decisions.js';
 import { buildChangeRequest, createChangeRequest } from '../src/lib/changeRequest.js';
+import { impactTags, impactSentence, sortedItems, displayKind, linkPath } from '../src/lib/summary.js';
 
 const dataset = JSON.parse(readFileSync(new URL('../../demo-data/dataset.json', import.meta.url)));
 
@@ -145,6 +146,24 @@ test('depth 1 only returns direct links', async () => {
   const { client, keyOf } = fakeSite();
   const impact = await assessImpact(client, keyOf.get('SRS-012'), { maxDepth: 1 });
   assert.equal(impact.items.length, 5);
+});
+
+test('panel sentence is built from the same numbers as the tags', async () => {
+  const { client, keyOf } = fakeSite();
+  const impact = await assessImpact(client, keyOf.get('SRS-012'));
+  const tags = impactTags(impact);
+  const total = (k) => tags.filter((t) => (k === 'documents') === (t.kind === 'documents')).reduce((n, t) => n + t.count, 0);
+  assert.equal(total('work'), impact.items.length);
+  assert.equal(total('documents'), impact.documents.length);
+  assert.equal(
+    impactSentence(impact, tags),
+    `Changing SRS-012 touches ${impact.items.length} work items and ${impact.documents.length} documents.`,
+  );
+  const direct = impact.items.find((i) => i.depth === 1);
+  assert.match(linkPath(direct.why, impact), /^AUR-\d+ \(SRS-012\) \S.* AUR-\d+ \([A-Z]+-\d+\)$/);
+  const order = sortedItems(impact.items).map(displayKind);
+  assert.equal(order[0], 'risk');
+  assert.deepEqual(order, [...order].sort((a, b) => ['risk', 'openDefect', 'requirement', 'test', 'closedDefect', 'other'].indexOf(a) - ['risk', 'openDefect', 'requirement', 'test', 'closedDefect', 'other'].indexOf(b)));
 });
 
 test('unknown key gives a clear error', async () => {

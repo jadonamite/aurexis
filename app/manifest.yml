@@ -5,8 +5,8 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Aurexis change impact
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      title: Aurexis · Change impact
+      icon: resource:brand;aurexis-mark.svg
 
   # One page per Jira project, in the project's sidebar, with a button that loads
   # the infusion pump sample into that project as the signed-in user.
@@ -17,12 +17,13 @@ modules:
         function: resolver
       render: native
       title: Aurexis sample project
+      icon: resource:brand;aurexis-mark.svg
 
   rovo:agent:
     - key: aurexis-agent
       name: Aurexis
-      description: Works out what a requirement change touches in a medical device
-        project, recalls past decisions, and drafts the change request.
+      description: See everything a requirement change touches before anyone
+        approves it. Recalls past decisions and drafts the change request.
       prompt: >
         You are Aurexis, a change impact assistant for medical device software
         teams who manage requirements, risks, tests and defects in Jira under
@@ -56,7 +57,7 @@ modules:
 
         5. Offer to draft the change request. Only call create-change-request
         when the user
-           clearly asks for it. After it is created, give the new key and remind them it still
+           clearly asks for it. After it is drafted, give the new key and remind them it still
            needs review and approval.
 
         Rules:
@@ -117,11 +118,11 @@ modules:
           description: How many link steps to follow, from 1 to 4. Default 3.
 
     - key: create-change-request
-      name: Create change request
+      name: Draft change request
       function: createRequest
       actionVerb: CREATE
       description: >
-        Creates a draft change request work item in Jira with the full impact
+        Drafts a change request work item in Jira with the full impact
         table, links it to every affected item, and lists who must approve. Only
         use when the user asks for it.
       inputs:
@@ -157,6 +158,8 @@ resources:
     path: src/frontend/index.jsx
   - key: sample
     path: src/frontend/sample.jsx
+  - key: brand
+    path: static/brand
 
 app:
   runtime:

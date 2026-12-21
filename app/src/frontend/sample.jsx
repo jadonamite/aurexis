@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Button,
-  Heading,
   Inline,
   Label,
   Link,
+  LinkButton,
+  Lozenge,
   List,
   ListItem,
   SectionMessage,
@@ -15,6 +16,7 @@ import ForgeReconciler, {
   Text,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { TAG_STYLE } from '../lib/summary';
 
 const STEPS = [
   { key: 'items', label: 'Work items' },
@@ -113,19 +115,56 @@ function App() {
 
   return (
     <Stack space="space.200">
-      <Stack space="space.100">
-        <Heading as="h2">Aurexis sample project</Heading>
-        <Text>
-          {`This fills ${status.projectKey} with a fictional infusion pump project, so you can try Aurexis: ` +
-            `${c.requirements} requirements, ${c.risks} risks, ${c.tests} tests, ${c.defects} defects, ` +
-            `${c.pages} Confluence pages, the links between them and the decisions recorded about them.`}
-        </Text>
-        <Text>Everything is created as you, so it only goes where you're already allowed to add work.</Text>
+      <Stack space="space.150">
+        <Text>{`Fills ${status.projectKey} with a fictional infusion pump, so you can try Aurexis on real-looking work.`}</Text>
+        <Inline space="space.100" shouldWrap>
+          {[
+            ['requirement', c.requirements],
+            ['risk', c.risks],
+            ['test', c.tests],
+            ['openDefect', c.defects, 'defects'],
+            ['documents', c.pages],
+          ].map(([kind, n, many]) => (
+            <Lozenge key={kind} appearance={TAG_STYLE[kind].appearance} isBold>
+              {`${n} ${many || TAG_STYLE[kind].many}`}
+            </Lozenge>
+          ))}
+        </Inline>
+      </Stack>
+
+      {status.spaces?.length > 0 && (
+        <Stack space="space.050">
+          <Label labelFor="space">Confluence space for the 4 documents</Label>
+          <Select
+            inputId="space"
+            isDisabled={running}
+            value={status.spaces
+              .filter((s) => s.key === spaceKey)
+              .map((s) => ({ label: `${s.name} (${s.key})`, value: s.key }))[0]}
+            options={status.spaces.map((s) => ({ label: `${s.name} (${s.key})`, value: s.key }))}
+            onChange={(option) => setSpaceKey(option?.value || null)}
+          />
+        </Stack>
+      )}
+
+      <Inline space="space.100" alignBlock="center">
+        <Button appearance={status.startKey ? 'default' : 'primary'} onClick={load} isDisabled={running}>
+          {running ? 'Loading...' : complete ? 'Load sample project again' : 'Load sample project'}
+        </Button>
+        {status.startKey && !running && (
+          <LinkButton appearance="primary" href={`/browse/${status.startKey}`}>
+            Open SRS-012
+          </LinkButton>
+        )}
+      </Inline>
+
+      <Stack space="space.050">
+        <Text>{`Includes the links between items and the decisions recorded about them. Everything is created as you, so it only goes where you're already allowed to add work.`}</Text>
         {status.loaded > 0 && (
           <Text>
             {complete
-              ? `The sample is already here (${status.loaded} of ${status.total} work items). Pressing the button again only adds anything missing.`
-              : `${status.loaded} of ${status.total} sample work items are already here. Pressing the button adds only what's missing.`}
+              ? `The sample is already here (${status.loaded} of ${status.total} work items). Loading again only adds anything missing.`
+              : `${status.loaded} of ${status.total} sample work items are already here. Loading adds only what's missing.`}
           </Text>
         )}
       </Stack>
@@ -149,26 +188,6 @@ function App() {
         </SectionMessage>
       )}
 
-      {status.spaces?.length > 0 && (
-        <Stack space="space.050">
-          <Label labelFor="space">Confluence space for the 4 documents</Label>
-          <Select
-            inputId="space"
-            isDisabled={running}
-            value={status.spaces
-              .filter((s) => s.key === spaceKey)
-              .map((s) => ({ label: `${s.name} (${s.key})`, value: s.key }))[0]}
-            options={status.spaces.map((s) => ({ label: `${s.name} (${s.key})`, value: s.key }))}
-            onChange={(option) => setSpaceKey(option?.value || null)}
-          />
-        </Stack>
-      )}
-
-      <Inline space="space.100">
-        <Button appearance="primary" onClick={load} isDisabled={running}>
-          {running ? 'Loading...' : complete ? 'Load sample project again' : 'Load sample project'}
-        </Button>
-      </Inline>
 
       {steps && (
         <Stack space="space.050">
@@ -198,7 +217,7 @@ function App() {
             <Text>
               {'Next, open '}
               <Link href={`/browse/${result.items.startKey}`}>{`${result.items.startKey} Bolus dose is limited to 10 mL per hour`}</Link>
-              {' and open Aurexis change impact from the work item\'s apps.'}
+              {' to see Aurexis · Change impact on it.'}
             </Text>
           )}
         </SectionMessage>
