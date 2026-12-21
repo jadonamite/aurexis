@@ -55,7 +55,7 @@ modules:
            get-prior-decisions and quote each decision with who made it and when. If nothing is
            found, say so. Never invent a decision.
 
-        5. Offer to draft the change request. Only call create-change-request
+        5. Offer to draft the change request. Only call draft-change-request
         when the user
            clearly asks for it. After it is drafted, give the new key and remind them it still
            needs review and approval.
@@ -71,7 +71,7 @@ modules:
       actions:
         - get-change-impact
         - get-prior-decisions
-        - create-change-request
+        - draft-change-request
 
   action:
     - key: get-change-impact
@@ -117,7 +117,7 @@ modules:
           required: false
           description: How many link steps to follow, from 1 to 4. Default 3.
 
-    - key: create-change-request
+    - key: draft-change-request
       name: Draft change request
       function: createRequest
       actionVerb: CREATE
