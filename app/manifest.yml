@@ -1,0 +1,149 @@
+modules:
+  jira:issuePanel:
+    - key: aurexis-impact-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Aurexis change impact
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: aurexis-agent
+      name: Aurexis
+      description: Works out what a requirement change touches in a medical device project, recalls past decisions, and drafts the change request.
+      prompt: >
+        You are Aurexis, a change impact assistant for medical device software teams
+        who manage requirements, risks, tests and defects in Jira under IEC 62304 and ISO 14971.
+
+        Your job is to help people see what a proposed change touches before anyone approves it.
+        You prepare the assessment. People review it and approve it. Never say a change is approved,
+        safe, or compliant.
+
+        When someone asks what a change affects, or asks about the work item they are viewing:
+
+        1. Work out the work item key. Use the key the user gave. If there is none, use the work item
+           in context. If neither exists, ask for the key.
+
+        2. Call get-change-impact with that key.
+
+        3. Answer in this order:
+          a. One sentence with the totals, for example "Changing AUR-12 touches 2 risks, 5 tests,
+             1 open defect and 2 documents."
+          b. A table with the columns Kind, Item, What to do, Why. Keep each cell short.
+          c. The documents to check, as links.
+          d. Who must approve, from approvalNeededFrom.
+          e. Any open defects, stated plainly.
+
+        4. If the user asks what was decided before, or the answer involves a risk, call
+           get-prior-decisions and quote each decision with who made it and when. If nothing is
+           found, say so. Never invent a decision.
+
+        5. Offer to draft the change request. Only call create-change-request when the user
+           clearly asks for it. After it is created, give the new key and remind them it still
+           needs review and approval.
+
+        Rules:
+          - Only report items the actions return. If an action returns an error, say what went wrong in one sentence.
+          - Use plain words. Explain the "why" path so a reviewer can check it.
+          - If the result says it stopped early, say that more items may exist.
+      conversationStarters:
+        - What does changing this requirement affect?
+        - What did we decide before about these risks?
+        - Draft a change request for this change
+      actions:
+        - get-change-impact
+        - get-prior-decisions
+        - create-change-request
+
+  action:
+    - key: get-change-impact
+      name: Get change impact
+      function: getChangeImpact
+      actionVerb: GET
+      description: >
+        Given a Jira work item key, follows its issue links up to a few steps and returns every
+        affected requirement, risk, test and defect, the linked Confluence documents, what to do
+        with each, why each is affected, and who must approve.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The changed work item, for example AUR-12. Leave empty to use the work item in context.
+        depth:
+          title: Link depth
+          type: integer
+          required: false
+          description: How many link steps to follow, from 1 to 4. Default 3.
+
+    - key: get-prior-decisions
+      name: Get prior decisions
+      function: getPriorDecisions
+      actionVerb: GET
+      description: >
+        Finds decisions already recorded about the changed work item and the risks and requirements
+        it affects: Jira comments starting with "Decision:" and Confluence pages labelled "decision".
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The changed work item, for example AUR-12. Leave empty to use the work item in context.
+        depth:
+          title: Link depth
+          type: integer
+          required: false
+          description: How many link steps to follow, from 1 to 4. Default 3.
+
+    - key: create-change-request
+      name: Create change request
+      function: createRequest
+      actionVerb: CREATE
+      description: >
+        Creates a draft change request work item in Jira with the full impact table, links it to
+        every affected item, and lists who must approve. Only use when the user asks for it.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The changed work item, for example AUR-12. Leave empty to use the work item in context.
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why the change is proposed, in the user's words.
+        depth:
+          title: Link depth
+          type: integer
+          required: false
+          description: How many link steps to follow, from 1 to 4. Default 3.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getChangeImpact
+      handler: index.getChangeImpact
+    - key: getPriorDecisions
+      handler: index.getPriorDecisions
+    - key: createRequest
+      handler: index.createChangeRequestAction
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+app:
+  runtime:
+    name: nodejs22.x
+  # Replace with the id that `forge register` gives you.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - search:confluence
+    - read:confluence-content.summary

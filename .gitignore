@@ -1,0 +1,4 @@
+node_modules/
+demo-data/loaded-keys.json
+.env
+*.log
