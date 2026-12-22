@@ -1,0 +1,362 @@
+[
+ {
+  "start": 0.0,
+  "end": 25.6,
+  "kind": "face"
+ },
+ {
+  "start": 25.6,
+  "end": 35.8,
+  "kind": "img",
+  "image": "03b-zoom-headline-warning-approver.png",
+  "layout": "card",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.08,
+   null,
+   null
+  ]
+ },
+ {
+  "start": 35.8,
+  "end": 44.5,
+  "kind": "face"
+ },
+ {
+  "start": 44.5,
+  "end": 48.2,
+  "kind": "img",
+  "image": "02c-aur-board.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.12,
+   470,
+   330
+  ]
+ },
+ {
+  "start": 48.2,
+  "end": 55.4,
+  "kind": "img",
+  "image": "02b-srs012-top-clean.jpg",
+  "layout": "screen",
+  "focus": [
+   1.05,
+   700,
+   300,
+   1.35,
+   690,
+   160
+  ]
+ },
+ {
+  "start": 55.4,
+  "end": 62.8,
+  "kind": "img",
+  "image": "04b-zoom-decisions-comment.png",
+  "layout": "card",
+  "focus": [
+   1.5,
+   550,
+   860,
+   1.75,
+   550,
+   880
+  ]
+ },
+ {
+  "start": 62.8,
+  "end": 69.6,
+  "kind": "face"
+ },
+ {
+  "start": 69.6,
+  "end": 83.6,
+  "kind": "img",
+  "image": "02b-srs012-top-clean.jpg",
+  "layout": "screen",
+  "focus": [
+   1.15,
+   700,
+   350,
+   1.3,
+   700,
+   600
+  ]
+ },
+ {
+  "start": 83.6,
+  "end": 93.3,
+  "kind": "img",
+  "image": "03a-box-top.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.1,
+   680,
+   400
+  ]
+ },
+ {
+  "start": 93.3,
+  "end": 104.8,
+  "kind": "img",
+  "image": "03a-box-top.jpg",
+  "layout": "screen",
+  "focus": [
+   1.1,
+   680,
+   400,
+   1.45,
+   650,
+   250
+  ]
+ },
+ {
+  "start": 104.8,
+  "end": 123.6,
+  "kind": "img",
+  "image": "03b-zoom-headline-warning-approver.png",
+  "layout": "card",
+  "focus": [
+   1.05,
+   720,
+   150,
+   1.2,
+   700,
+   130
+  ]
+ },
+ {
+  "start": 123.6,
+  "end": 133.6,
+  "kind": "img",
+  "image": "03c-zoom-table-1.png",
+  "layout": "card",
+  "focus": [
+   1.05,
+   550,
+   300,
+   1.2,
+   550,
+   700
+  ]
+ },
+ {
+  "start": 133.6,
+  "end": 144.9,
+  "kind": "img",
+  "image": "03b-zoom-headline-warning-approver.png",
+  "layout": "card",
+  "focus": [
+   1.15,
+   600,
+   300,
+   1.25,
+   560,
+   300
+  ]
+ },
+ {
+  "start": 144.9,
+  "end": 152.2,
+  "kind": "img",
+  "image": "03b-zoom-headline-warning-approver.png",
+  "layout": "card",
+  "focus": [
+   1.25,
+   640,
+   470,
+   1.35,
+   620,
+   475
+  ]
+ },
+ {
+  "start": 152.2,
+  "end": 158.9,
+  "kind": "img",
+  "image": "03a-box-top.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.08,
+   680,
+   380
+  ]
+ },
+ {
+  "start": 158.9,
+  "end": 169.4,
+  "kind": "img",
+  "image": "04b-zoom-decisions-comment.png",
+  "layout": "card",
+  "focus": [
+   1.15,
+   550,
+   420,
+   1.3,
+   550,
+   470
+  ]
+ },
+ {
+  "start": 169.4,
+  "end": 187.6,
+  "kind": "img",
+  "image": "04c-confluence-decision.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.4,
+   900,
+   360
+  ]
+ },
+ {
+  "start": 187.6,
+  "end": 196.8,
+  "kind": "img",
+  "image": "05a-reason-typed.jpg",
+  "layout": "screen",
+  "focus": [
+   1.1,
+   680,
+   450,
+   1.5,
+   680,
+   460
+  ]
+ },
+ {
+  "start": 196.8,
+  "end": 199.7,
+  "kind": "img",
+  "image": "05b-drafting.jpg",
+  "layout": "screen",
+  "focus": [
+   1.5,
+   680,
+   460,
+   1.5,
+   680,
+   460
+  ]
+ },
+ {
+  "start": 199.7,
+  "end": 206.0,
+  "kind": "img",
+  "image": "05c-drafted-aur26.jpg",
+  "layout": "screen",
+  "focus": [
+   1.5,
+   680,
+   440,
+   1.6,
+   680,
+   435
+  ]
+ },
+ {
+  "start": 206.0,
+  "end": 211.4,
+  "kind": "img",
+  "image": "05d-aur26-ticket.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.25,
+   700,
+   330
+  ]
+ },
+ {
+  "start": 211.4,
+  "end": 221.0,
+  "kind": "img",
+  "image": "06b-rovo-aurexis-agent.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.4,
+   1180,
+   420
+  ]
+ },
+ {
+  "start": 221.0,
+  "end": 229.0,
+  "kind": "img",
+  "image": "06c-rovo-answer.jpg",
+  "layout": "screen",
+  "focus": [
+   1.4,
+   1180,
+   420,
+   1.5,
+   1200,
+   380
+  ]
+ },
+ {
+  "start": 229.0,
+  "end": 234.9,
+  "kind": "img",
+  "image": "06d-rovo-answer-zoom.png",
+  "layout": "card",
+  "focus": [
+   1.6,
+   243,
+   330,
+   1.8,
+   243,
+   300
+  ]
+ },
+ {
+  "start": 234.9,
+  "end": 245.5,
+  "kind": "face"
+ },
+ {
+  "start": 245.5,
+  "end": 251.3,
+  "kind": "img",
+  "image": "07a-axt-sample-tab.jpg",
+  "layout": "screen",
+  "focus": [
+   1.0,
+   null,
+   null,
+   1.3,
+   700,
+   330
+  ]
+ },
+ {
+  "start": 251.3,
+  "end": 264.6,
+  "kind": "face"
+ },
+ {
+  "start": 264.6,
+  "end": 270.6,
+  "kind": "end"
+ }
+]

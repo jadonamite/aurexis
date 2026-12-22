@@ -1,0 +1,23 @@
+// Renders background, end card, title, captions and the face-circle mask/ring with headless Chrome
+import puppeteer from 'puppeteer-core'; import fs from 'fs';
+const caps = JSON.parse(fs.readFileSync('build/caps.json')); const here = new URL('.', import.meta.url).pathname;
+const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(here + '../../brand/aurexis-mark-dark.svg').toString('base64');
+const font = 'data:font/woff;base64,' + fs.readFileSync(here + 'fonts/montserrat-latin-700-normal.woff').toString('base64');
+const css = `@font-face{font-family:M;src:url(${font});font-weight:700}*{margin:0;box-sizing:border-box}body{font-family:M;font-weight:700;overflow:hidden;color:#fff}`;
+const BG = 'position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 0%,#1d2f55 0%,#14213D 45%,#0c1428 100%);';
+fs.rmSync('build/caps', { recursive: true, force: true }); fs.mkdirSync('build/caps', { recursive: true });
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const mk = async () => { const p = await b.newPage(); return async (html, out, w = 1920, h = 1080, t = false) => { await p.setViewport({ width: w, height: h }); await p.setContent(`<style>${css}</style><body>${html}</body>`); await p.evaluate(() => document.fonts.load('700 20px M').then(() => document.fonts.ready)); await p.screenshot({ path: 'build/' + out, omitBackground: t }); }; };
+const s = await mk();
+const X = 40, Y = 32, W = 1560, H = 896;
+await s(`<div style="${BG}"></div><div style="position:absolute;left:${X}px;top:${Y}px;width:${W}px;height:${H}px;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)"></div>`, 'bg.png');
+await s(`<div style="position:absolute;inset:0;background:#000"></div><div style="position:absolute;inset:0;border-radius:18px;background:#fff"></div>`, 'winmask.png', W, H);
+await s(`<div style="position:absolute;inset:0;background:#000"></div><div style="position:absolute;inset:0;border-radius:50%;background:#fff"></div>`, 'mask.png', 268, 268);
+await s(`<div style="position:absolute;inset:10px;border-radius:50%;box-shadow:0 0 0 5px #fff,0 10px 24px rgba(0,0,0,.4)"></div>`, 'ring.png', 288, 288, true);
+await s(`<div style="${BG}display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><img src="${mark}" style="height:150px;margin-bottom:32px"><div style="font-size:104px;letter-spacing:-3px">Aurexis</div><div style="font-size:38px;margin-top:20px;max-width:1100px;text-wrap:balance;line-height:1.35;color:#dfe5f2">See everything a requirement change touches before anyone approves it.</div><div style="margin-top:52px;font-size:34px;color:#FF7A4D">github.com/jadonamite/aurexis</div></div>`, 'end.png');
+await s(`<div style="position:absolute;left:0;top:0;display:flex;align-items:center;gap:22px;background:rgba(13,22,41,.88);padding:22px 34px 22px 24px;border-radius:20px"><img src="${mark}" style="height:72px"><div><div style="font-size:44px;letter-spacing:-1px">Aurexis</div><div style="font-size:22px;color:#c9d3e8;margin-top:4px">Change impact for medical device teams in Jira</div></div></div>`, 'title.png', 760, 130, true);
+await s('', 'caps/blank.png', 1500, 120, true);
+const jobs = caps.map((c, i) => [c, i]); const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); let max = 0;
+await Promise.all([0, 1, 2, 3].map(async () => { const q = await mk(); for (;;) { const j = jobs.shift(); if (!j) return; const [c, i] = j;
+  await q(`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:56px;letter-spacing:-1.2px;text-shadow:0 4px 22px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.7)"><div>${c.w.map(([t, k]) => k ? `<span style="color:#FF7A4D">${esc(t)}</span>` : esc(t)).join(' ')}</div></div>`, `caps/${String(i).padStart(3, '0')}.png`, 1500, 120, true); } }));
+await b.close(); console.log('captions', caps.length);

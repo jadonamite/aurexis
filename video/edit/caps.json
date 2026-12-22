@@ -1,0 +1,327 @@
+[
+[
+0.14,
+3.02,
+"So hi guys, Jadon again, and this is Aurexis."
+],
+[
+3.02,
+6.66,
+"This is our entry for Codegeist 2026."
+],
+[
+6.66,
+10.84,
+"So now, this is built for a problem that comes up when you're making something like a medical device."
+],
+[
+10.84,
+14.780000000000001,
+"So requirements don't stay fixed for the whole project."
+],
+[
+16.38,
+19.94,
+"Sometimes you need to change the limit, adjust the spec, or respond to something you"
+],
+[
+19.94,
+21.4,
+"found in testing."
+],
+[
+21.4,
+25.06,
+"With a medical device, changing one requirement can pull in a lot of other things"
+],
+[
+25.06,
+29.59,
+"with it. Safety risks that are connected to it, tests that need to run again,"
+],
+[
+29.59,
+35.4,
+"defects that someone has to look into, or even documents that are no longer accurate."
+],
+[
+35.84,
+40.58,
+"And before anyone approves this change, someone has to find all of these connections."
+],
+[
+40.58,
+44.099999999999994,
+"So that's what Aurexis is built to help with."
+],
+[
+44.74,
+48.32,
+"So now this is a sample project for an infusion pump."
+],
+[
+48.32,
+51.08,
+"Here's requirement SRS-012."
+],
+[
+51.26,
+55.46,
+"It says the bolus dose is limited to 10 millilitres per hour."
+],
+[
+55.46,
+62.94,
+"Now, nurses at our pilot site at St. Anne's have asked for that limit to go up to 12 millilitres."
+],
+[
+62.94,
+66.36,
+"So it sounds like a small change, just 10 to 12."
+],
+[
+66.36,
+69.66,
+"But the real question is, what depends on this number?"
+],
+[
+69.66,
+71.6,
+"What happens to the safety risks?"
+],
+[
+71.6,
+74.08,
+"Do the tests still cover this new limit?"
+],
+[
+74.08,
+79.38,
+"And are there defects that we already know about, or documents, past decisions, and"
+],
+[
+79.38,
+83.74,
+"teams that need to look at this specific change again?"
+],
+[
+83.84,
+87.36,
+"Normally, someone walks through all that by hand."
+],
+[
+87.36,
+91.94,
+"But with Aurexis, you start that check right here on the requirement."
+],
+[
+93.41,
+100.56,
+"So now, this is the Aurexis change impact box, built right into the Jira ticket."
+],
+[
+104.92,
+108.08,
+"So it follows everything linked to this requirement."
+],
+[
+108.26,
+115.12,
+"Changing SRS-012 touches 13 work items and 4 documents, 2 risks, 3 other"
+],
+[
+115.12,
+123.6,
+"requirements, 6 tests, and 2 defects, 1 closed and 1 still open, plus 4 Confluence documents."
+],
+[
+123.78,
+125.06,
+"Interesting."
+],
+[
+125.74,
+128.3,
+"But you see, the count isn't the useful part."
+],
+[
+128.3,
+131.72,
+"Every row says why it's there, so you can follow it back to the requirement and"
+],
+[
+131.72,
+133.62,
+"check it yourself."
+],
+[
+133.72,
+136.14000000000001,
+"And this particular one does matter."
+],
+[
+136.16,
+140.16,
+"There's an open defect, AUR-21, on the limit check."
+],
+[
+140.16,
+144.08,
+"That's something you want to sort out before changing this particular limit."
+],
+[
+144.96,
+149.38,
+"You see, it will also tell you who has to approve this change."
+],
+[
+149.38,
+152.18,
+"Here, that's the quality lead."
+],
+[
+152.22,
+156.94,
+"So, the impact, the open problem, and who signs it off, all in one place."
+],
+[
+159.02,
+162.04,
+"There's one more thing I think is really important."
+],
+[
+162.04,
+166.96,
+"Sometimes, the team might have already talked about this change and decided against it."
+],
+[
+166.96,
+169.48,
+"Aurexis brings those decisions in too."
+],
+[
+169.48,
+175.04,
+"On 14th September, the team decided to keep this limit at 10 mL per hour."
+],
+[
+175.04,
+179.65,
+"So, if someone proposes raising it now, they start from that reasoning."
+],
+[
+179.65,
+183.33,
+"See the reason why this particular change was not made, instead of having the same"
+],
+[
+183.33,
+185.18,
+"discussion from scratch."
+],
+[
+187.72,
+193.48,
+"So, once the impact has been reviewed, Aurexis can draft the change request."
+],
+[
+193.48,
+196.9,
+"It pulls in the proposed change, the impact list, and the approver."
+],
+[
+196.9,
+199.82,
+"So, nobody has to gather it all again."
+],
+[
+199.82,
+201.72,
+"That doesn't approve anything."
+],
+[
+201.72,
+204.9,
+"The decision still belongs to the people responsible."
+],
+[
+206.1,
+208.24,
+"Aurexis prepares the check."
+],
+[
+208.44,
+210.70000000000002,
+"People approve the change."
+],
+[
+211.52,
+214.18,
+"So, the same check works in Rovo."
+],
+[
+214.18,
+216.02,
+"Atlassian's AI assistant."
+],
+[
+216.02,
+220.16000000000003,
+"Instead of opening the ticket, I can just ask the agent in plain English."
+],
+[
+221.2,
+226.92,
+"It uses the same actions to pull back the risks, tests, defects and documents."
+],
+[
+226.92,
+228.96,
+"And those three actions are reusable."
+],
+[
+228.96,
+232.34,
+"So, other agents on the site can call them too."
+],
+[
+235.04,
+239.8,
+"Aurexis runs on Atlassian's Forge as a Jira panel and a Rovo agent."
+],
+[
+239.8,
+245.02,
+"So, everything runs as a signed-in user and nothing leaves your Atlassian site."
+],
+[
+245.58,
+248.88,
+"There's also a sample project you can load into any Jira project."
+],
+[
+248.88,
+251.44,
+"So, you can try all this for yourself."
+],
+[
+251.44,
+252.92,
+"The idea is simple."
+],
+[
+252.92,
+258.03,
+"Before a requirement changes, the people responsible should see every single"
+],
+[
+258.03,
+261.92,
+"thing it touches, that's Aurexis."
+],
+[
+261.92,
+263.40000000000003,
+"Thanks for watching."
+]
+]
