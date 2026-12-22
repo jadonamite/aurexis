@@ -52,10 +52,10 @@ It prints the key of the starting requirement at the end.
 ### In the issue panel
 
 1. Open the requirement **SRS-012 Bolus dose is limited to 10 mL per hour** (the sample page links to it).
-2. Open **Aurexis change impact** from the work item's apps area.
+2. Open **Aurexis · Change impact** from the work item's apps menu.
 3. You should see 3 requirements, 2 risks, 6 tests, 2 defects (1 open) and 4 documents, each with what to do and why it's affected. Battery and occlusion items don't appear, because they aren't linked to the bolus limit.
-4. Under **Decisions already made**, you should see the September decision to keep the limit at 10 mL per hour, from a Jira comment and from the Confluence decision page.
-5. Type a reason, for example "Oncology nurses ask for 12 mL per hour", and press **Create change request**. A new work item appears, linked to every affected item, listing who must approve.
+4. Under **Past decisions**, you should see the September decision to keep the limit at 10 mL per hour, from a Jira comment and from the Confluence decision page.
+5. Under **Who must approve**, type a reason, for example "Oncology nurses ask for 12 mL per hour", and press **Draft change request**. A new work item appears, linked to every affected item, listing who must approve.
 
 ### With the Rovo agent
 
@@ -65,7 +65,7 @@ On the same work item, open Rovo chat and pick the **Aurexis** agent. With the a
 - "What did we decide before about these risks?"
 - "Draft a change request: oncology nurses ask for 12 mL per hour."
 
-The three actions behind the agent (get change impact, get prior decisions, create change request) are reusable, so any other Rovo agent on the site can call them too.
+The three actions behind the agent (get change impact, get prior decisions, draft change request) are reusable, so any other Rovo agent on the site can call them too.
 
 ## How it decides what's affected
 

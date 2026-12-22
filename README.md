@@ -16,7 +16,7 @@ Teams working under IEC 62304 and ISO 14971 already keep this traceability in Ji
 6. Approvers come from `role-` labels on the affected risks, such as `role-quality`.
 7. On request, it creates one change request work item in the same project, linked to every affected item. Change requests it drafted before are left out of later walks.
 
-The Rovo agent uses three actions: get change impact, get prior decisions and create change request. Any other Rovo agent on the site can call them too. Rovo asks the user to confirm before the change request is created.
+The Rovo agent uses three actions: get change impact, get prior decisions and draft change request. Any other Rovo agent on the site can call them too. Rovo asks the user to confirm before the change request is created.
 
 Every request runs as the signed-in user, so Aurexis only sees what Jira and Confluence already show that person. The app has no storage of its own and makes no calls outside the Atlassian site. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
@@ -32,7 +32,7 @@ npm install
 npm test
 ```
 
-18 of 18 tests pass. They include one that checks an earlier change request is neither counted nor walked through, and ones that load the sample with the in-app button into an empty fake site and check that SRS-012 then shows the numbers above, that a second press adds nothing, and that it still works without admin rights or without Confluence.
+22 of 22 tests pass. They include one that checks an earlier change request is neither counted nor walked through, and ones that load the sample with the in-app button into an empty fake site and check that SRS-012 then shows the numbers above, that a second press adds nothing, and that it still works without admin rights or without Confluence.
 
 ## Install and try it
 
